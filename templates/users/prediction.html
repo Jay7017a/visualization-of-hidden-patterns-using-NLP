@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Home - Extractive visualization of data</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: #F5F5F5;
+      /* Light gray background */
+      color: #2E7D32;
+      /* Green for primary text */
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, #FBC02D, #D32F2F);
+      /* Yellow to red gradient */
+      padding: 1.8rem 3rem;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s ease;
+      min-height: 80px;
+    }
+
+    .navbar.scrolled {
+      background: linear-gradient(135deg, #2E7D32, #FBC02D);
+      /* Green to yellow */
+      transform: scale(1.01);
+    }
+
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      color: #FFFFFF;
+      font-size: 2rem;
+      font-weight: bold;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      animation: tokenGlow 2s infinite alternate;
+    }
+
+    @keyframes tokenGlow {
+      0% {
+        text-shadow: 0 0 5px #2E7D32;
+      }
+
+      100% {
+        text-shadow: 0 0 15px #D32F2F;
+      }
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-btn {
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-btn::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(211, 47, 47, 0.2);
+      /* Red overlay */
+      top: 0;
+      left: -100%;
+      transition: all 0.4s ease;
+    }
+
+    .nav-btn:hover::after {
+      left: 0;
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(46, 125, 50, 0.2);
+      /* Green overlay */
+      transform: translateY(-2px);
+    }
+
+    .active {
+      background-color: #FBC02D;
+      color: #2E7D32;
+      /* Green text on yellow */
+      animation: attentionPulse 1.5s infinite;
+    }
+
+    @keyframes attentionPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(251, 192, 45, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(251, 192, 45, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(251, 192, 45, 0);
+      }
+    }
+
+    .menu-toggle {
+      display: none;
+      color: #FFFFFF;
+      font-size: 2rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-menu {
+        display: none;
+        flex-direction: column;
+        background: #FFFFFF;
+        /* White dropdown */
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding: 1rem;
+        border-top: 1px solid #D32F2F;
+        /* Red border */
+      }
+
+      .nav-menu.active {
+        display: flex;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(-20px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-top: 120px;
+      padding: 60px 20px;
+      text-align: center;
+      background-color: #FFFFFF;
+      /* White content area */
+      border-radius: 12px;
+      max-width: 1400px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+      /* Subtle shadow */
+      animation: fadeIn 1s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      color: #0a0109;
+      /* Yellow for headers */
+      font-family: 'Orbitron', sans-serif;
+      animation: tokenGlow 3s infinite alternate;
+    }
+
+    h2 {
+      margin-top: 40px;
+      font-size: 1.8rem;
+      color: #D32F2F;
+      /* Red for subheaders */
+      position: relative;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      width: 50px;
+      height: 3px;
+      background: #2E7D32;
+      /* Green underline */
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: layerExpand 2s infinite;
+    }
+
+    @keyframes layerExpand {
+      0% {
+        width: 50px;
+      }
+
+      50% {
+        width: 100px;
+      }
+
+      100% {
+        width: 50px;
+      }
+    }
+
+    p,
+    li {
+      margin-top: 10px;
+      font-size: 1.15rem;
+      color: #2E7D32;
+      /* Green text */
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li::before {
+      content: "📑";
+      margin-right: 8px;
+      animation: tokenPulse 1.5s infinite;
+    }
+
+    @keyframes tokenPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.3);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    footer {
+      background-color: #D32F2F;
+      /* Red footer */
+      color: #FFFFFF;
+      padding: 30px 20px;
+      text-align: center;
+      animation: fadeInFooter 1s ease-in;
+    }
+
+    @keyframes fadeInFooter {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .footer-bottom {
+      margin-top: 10px;
+      font-size: 0.95rem;
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      /* No dark overlay */
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    /* Token Flow Animation */
+    .token-flow {
+      position: absolute;
+      font-size: 1.2rem;
+      color: #0f0c04;
+      /* Yellow tokens */
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 0;
+      animation: tokenFlow 6s linear infinite;
+    }
+
+    @keyframes tokenFlow {
+      0% {
+        transform: translateY(100vh) translateX(-50vw);
+        opacity: 0;
+      }
+
+      20% {
+        opacity: 0.9;
+      }
+
+      80% {
+        opacity: 0.9;
+      }
+
+      100% {
+        transform: translateY(-20vh) translateX(50vw);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="particles-js"></div>
+  <div id="tokenFlowContainer"></div>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a class="nav-logo">visualization of data</a>
+      <div class="menu-toggle" id="mobileMenu">☰</div>
+      <div class="nav-menu" id="navMenu">
+        <a href="{% url 'userHome' %}" class="nav-btn"><i class="fas fa-home"></i> User Home</a>
+        <a href="{% url 'training' %}" class="nav-btn"><i class="fas fa-book"></i> Training</a>
+        <a href="{% url 'prediction' %}" class="nav-btn"><i class="fas fa-chart-line"></i> Prediction</a>
+        <a href="{% url 'logout' %}" class="nav-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+    </div>
+  </nav>
+  
+  <div class="main-content">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="file" name="text_file" accept=".txt" required>
+      <button type="submit">Upload and Analyze</button>
+  </form>
+  
+    <div class="section">
+      <h1>Summary Dashboard</h1>
+      <div class="metrics">
+        <div class="metric-box">
+          <h2>Total Messages</h2>
+          <p>{{ total_messages }}</p>
+        </div>
+        <div class="metric-box">
+          <h2>Unique Senders</h2>
+          <p>{{ unique_senders }}</p>
+        </div>
+        <div class="metric-box">
+          <h2>Sentiment Counts</h2>
+          <ul>
+            {% for sentiment, count in sentiment_counts.items %}
+            <li><strong>{{ sentiment }}:</strong> {{ count }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section chart-container">
+      <h2>Word Cloud</h2>
+      <img src="data:image/png;base64,{{ wordcloud_img }}" alt="Word Cloud">
+    </div>
+
+    <div class="section chart-container">
+      <h2>Activity Timeline</h2>
+      {{ timeline_html|safe }}
+    </div>
+
+    <div class="section chart-container">
+      <h2>Most Active Users</h2>
+      {{ active_html|safe }}
+    </div>
+  </div>
+
+
+  </div>
+  <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+
+  <footer>
+    <div class="footer-bottom">
+      © 2025 Extractive visualization of data | By Data_Point (pvt) Ltd
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const mobileMenu = document.getElementById('mobileMenu');
+      const navMenu = document.getElementById('navMenu');
+      const navbar = document.getElementById('navbar');
+      const navLinks = document.querySelectorAll('.nav-btn');
+      const currentPath = window.location.pathname;
+      const tokenFlowContainer = document.getElementById('tokenFlowContainer');
+
+      mobileMenu.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+      });
+
+      navLinks.forEach(link => {
+        if (link.getAttribute('href') === currentPath) {
+          link.classList.add('active');
+        }
+      });
+
+      window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 10);
+      });
+
+      particlesJS('particles-js', {
+        particles: {
+          number: { value: 50 },
+          color: { value: "#1A2526" }, /* Navy blue particles */
+          shape: { type: "circle" },
+          opacity: { value: 0.5, random: true },
+          size: { value: 8, random: true },
+          line_linked: {
+            enable: true,
+            distance: 120,
+            color: "#A9A9A9", /* Cement lines */
+            opacity: 0.6,
+            width: 1
+          },
+          move: {
+            enable: true,
+            speed: 3,
+            direction: "none",
+            out_mode: "bounce"
+          }
+        },
+        interactivity: {
+          detect_on: "canvas",
+          events: {
+            onhover: { enable: true, mode: "grab" },
+            onclick: { enable: true, mode: "push" }
+          },
+          modes: {
+            grab: { distance: 200, line_linked: { opacity: 0.5 } },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+
+      function createTokenFlow() {
+        const phrases = ["📖 Text Input...", "🧠 Model Training...", "📊 Summary Output...",
+          "⚙️ Settings...", "📈 Prediction Results...", "🔍 Data Analysis...",
+          "📝 Tokenization...", "🔧 Fine-tuning...", "🌐 User Dashboard..."];
+        const token = document.createElement('div');
+        token.classList.add('token-flow');
+        token.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+        token.style.left = `${Math.random() * 80 + 10}vw`;
+        token.style.animationDelay = `${Math.random() * 4}s`;
+        tokenFlowContainer.appendChild(token);
+
+        setTimeout(() => {
+          token.remove();
+        }, 6000);
+      }
+
+      setInterval(createTokenFlow, 800);
+    });
+  </script>
+</body>
+
+</html>
